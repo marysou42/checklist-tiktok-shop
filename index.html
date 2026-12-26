@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Checklist Anti-Violação TikTok Shop</title>
+<meta name="description" content="Checklist gratuito e de código aberto para conferir vídeos de afiliados da TikTok Shop antes de postar: peça idêntica ao anúncio, frente e costas, movimento, edição e rótulo de IA.">
+<style>
+  :root{--bg:#0f0f12;--card:#1a1a21;--line:#2c2c38;--text:#f4f4f6;--muted:#a7a7b5;--ok:#2fbf71;--warn:#f5a623;--bad:#ef4456;--accent:#fe2c55}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
+  header{padding:28px 18px 10px;max-width:860px;margin:0 auto}
+  h1{font-size:1.55rem;margin:0 0 6px}
+  .sub{color:var(--muted);margin:0 0 14px}
+  main{max-width:860px;margin:0 auto;padding:0 18px 40px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:14px 0}
+  label.field{display:block;font-weight:600;margin:10px 0 4px}
+  input[type=text],select{width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:#121218;color:var(--text)}
+  .progress{height:12px;background:#121218;border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+  .bar{height:100%;width:0%;background:var(--ok);transition:width .25s}
+  #verdict{font-size:1.15rem;font-weight:700;padding:14px;border-radius:12px;text-align:center;margin-top:12px;background:#121218;border:1px dashed var(--line)}
+  #verdict.ok{border-color:var(--ok);color:var(--ok)}
+  #verdict.warn{border-color:var(--warn);color:var(--warn)}
+  #verdict.bad{border-color:var(--bad);color:var(--bad)}
+  h2{font-size:1.1rem;margin:4px 0 8px}
+  ul{list-style:none;margin:0;padding:0}
+  li{padding:9px 0;border-bottom:1px solid var(--line)}
+  li:last-child{border-bottom:none}
+  li label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+  li input{margin-top:4px;width:18px;height:18px;flex:none;accent-color:var(--ok)}
+  .crit{color:var(--bad);font-size:.72rem;font-weight:700;border:1px solid var(--bad);border-radius:99px;padding:1px 7px;margin-left:6px;white-space:nowrap}
+  .hint{color:var(--muted);font-size:.88rem;display:block;margin-left:28px}
+  .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  button{border:0;border-radius:10px;padding:11px 16px;font-weight:700;cursor:pointer;background:var(--accent);color:#fff}
+  button.ghost{background:#26262f;color:var(--text);border:1px solid var(--line)}
+  footer{color:var(--muted);font-size:.85rem;max-width:860px;margin:0 auto;padding:0 18px 30px}
+  .wrap{max-width:860px;margin:0 auto;padding:0 18px}
+  .cmp-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+  .cmp-box{background:#121218;border:1px solid var(--line);border-radius:12px;padding:10px}
+  .cmp-box p{margin:0 0 8px;font-weight:600;font-size:.92rem}
+  .cmp-box img{width:100%;height:260px;object-fit:contain;background:#0a0a0e;border-radius:8px;display:none}
+  .cmp-box .empty{height:260px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:.88rem;text-align:center;padding:8px}
+  input[type=file]{width:100%;color:var(--muted);font-size:.88rem}
+  .wipe{position:relative;height:340px;background:#0a0a0e;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:12px;display:none}
+  .wipe img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+  .wipe .top{clip-path:inset(0 50% 0 0)}
+  .wipe .tag{position:absolute;top:8px;background:rgba(0,0,0,.65);padding:2px 9px;border-radius:99px;font-size:.75rem;font-weight:700;z-index:3}
+  input[type=range]{width:100%;margin-top:10px;accent-color:var(--accent)}
+  textarea{width:100%;min-height:120px;background:#121218;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px;font-family:inherit;font-size:.9rem}
+  @media print{button{display:none}body{background:#fff;color:#000}.card{border-color:#ccc}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Checklist Anti-Violação — TikTok Shop</h1>
+  <p class="sub">Confira o vídeo <strong>antes</strong> de postar e vincular o produto. Item crítico desmarcado = não poste. Projeto gratuito e de código aberto, feito por uma afiliada, para afiliadas.</p>
+  <div class="card">
+    <label class="field" for="produto">Nome da peça / produto</label>
+    <input type="text" id="produto" placeholder="Ex.: vestido bege canelado">
+    <label class="field" for="formato">Formato do vídeo</label>
+    <select id="formato">
+      <option value="desfile">Desfile com modelo</option>
+      <option value="demonstracao">Demonstração na cama (POV)</option>
+      <option value="unboxing">POV unboxing</option>
+    </select>
+    <div style="margin-top:16px">
+      <div class="progress"><div class="bar" id="bar"></div></div>
+      <p class="sub" id="count" style="margin-top:8px">0 de 0 itens conferidos</p>
+      <div id="verdict">Preencha o checklist para ver o veredito</div>
+    </div>
+  </div>
+</header>
+<div class="wrap">
+  <section class="card">
+    <h2>Comparar imagens: foto real do produto x imagem gerada</h2>
+    <p class="sub">Suba as duas imagens e arraste o controle para sobrepor uma à outra — diferença de alça, amarração, comprimento e detalhes aparece na hora. As imagens ficam só no seu navegador, nada é enviado para servidor nenhum.</p>
+    <div class="cmp-grid">
+      <div class="cmp-box">
+        <p>1. Foto REAL do produto (anúncio)</p>
+        <input type="file" id="fileReal" accept="image/*">
+        <div class="empty" id="emptyReal">Nenhuma imagem ainda</div>
+        <img id="imgReal" alt="Foto real do produto">
+      </div>
+      <div class="cmp-box">
+        <p>2. Imagem GERADA (a que vai animar)</p>
+        <input type="file" id="fileBase" accept="image/*">
+        <div class="empty" id="emptyBase">Nenhuma imagem ainda</div>
+        <img id="imgBase" alt="Imagem gerada">
+      </div>
+    </div>
+    <div class="wipe" id="wipe">
+      <img id="wipeBase" alt="">
+      <img id="wipeReal" class="top" alt="">
+      <span class="tag" style="left:8px">REAL</span>
+      <span class="tag" style="right:8px">GERADA</span>
+    </div>
+    <input type="range" id="wipeRange" min="0" max="100" value="50" style="display:none" aria-label="Sobrepor imagens">
+    <h2 style="margin-top:18px">Análise automática com IA (opcional)</h2>
+    <p class="sub">Uma página gratuita sozinha não “enxerga” as fotos — quem analisa imagem é uma IA de visão. Copie o prompt abaixo, cole no ChatGPT ou no seu agente de afiliados e <strong>anexe as duas fotos junto</strong> (primeiro a real, depois a gerada). Ele devolve a lista de divergências detalhe por detalhe.</p>
+    <textarea id="promptIA" readonly>Você é um conferente de vídeos de afiliados da TikTok Shop. Vou anexar DUAS imagens, nesta ordem: (1) a foto REAL do produto no anúncio e (2) a imagem GERADA que pretendo animar em vídeo.
+
+Compare as duas detalhe por detalhe e responda em português, nesta estrutura:
+
+1. DIVERGÊNCIAS CRÍTICAS (qualquer uma já impede postar): liste cada detalhe em que a imagem gerada difere da real, conferindo um por um: cor e comprimento; alças (tipo, largura, posição e visibilidade); decote e gola; busto (costuras, linha de bojo ou desenhos que o original não tem); amarração e laços (posição — lateral ou centro —, tipo de cruzamento, tamanho das alças e pontas); quantidade, cor e posição de botões; cinto, fivela, zíper e bolsos; estampa, bordado, franjas, fenda (perna e altura) e recortes; qualquer detalhe inventado ou faltando.
+2. DIVERGÊNCIAS LEVES: diferenças que não mudam a peça (cenário, pose, iluminação).
+3. VEREDITO: “IDÊNTICA — pode animar” ou “DIVERGENTE — não animar”, justificando em uma frase.
+
+Regras: não invente detalhe que você não consegue ver; se algo estiver escondido ou incerto (cabelo sobre a peça, costas não visíveis), diga “NÃO DÁ PARA CONFIRMAR” nesse item em vez de presumir que está certo. Conte os botões um a um. Seja específico: em vez de “a amarração está diferente”, diga onde e como ela difere da foto real.</textarea>
+    <div class="row"><button id="copyPrompt">Copiar prompt de análise</button></div>
+  </section>
+</div>
+<main id="sections"></main>
+<footer>
+  Ferramenta de apoio à conferência manual. Ela não substitui as regras oficiais da TikTok Shop nem garante aprovação na pré-verificação da plataforma. Projeto independente, sem vínculo com TikTok, ByteDance ou OpenAI. Licença MIT.
+</footer>
+
+<script>
+const SECTIONS = [
+  { title: "1. A peça é IDÊNTICA à foto do anúncio", items: [
+    { t: "Cor, modelo e comprimento iguais aos da foto do anúncio", c: 1 },
+    { t: "Alças: tipo, largura e posição iguais (nada de tomara que caia se o anúncio tem alça)", c: 1 },
+    { t: "Decote, gola e busto iguais — sem costura, linha de bojo ou desenho que o original não tem", c: 1, h: "Ex.: busto canelado liso precisa continuar liso e contínuo." },
+    { t: "Amarração, laços e cordões idênticos: mesmo lugar (lateral x centro), mesmo cruzamento e mesmo tamanho", c: 1, h: "Confira ponto a ponto contra o print do anúncio, do começo ao fim do vídeo." },
+    { t: "Botões contados um a um: mesma quantidade, cor e posição", c: 1 },
+    { t: "Cinto, fivela, zíper e bolsos iguais em quantidade, cor e posição", c: 1 },
+    { t: "Estampa, bordado, franja, fenda e recortes iguais — nada inventado, nada faltando", c: 1, h: "Fenda: mesma perna e mesma altura da foto." },
+    { t: "Nenhum detalhe foi tirado nem colocado durante a geração ou a edição", c: 1 },
+  ]},
+  { title: "2. Frente e costas", items: [
+    { t: "Costas conferidas quadro a quadro contra a foto das costas do anúncio", c: 1 },
+    { t: "Sem foto das costas no anúncio, o vídeo NÃO vira de costas", c: 1 },
+    { t: "Costas sem abertura, divisão, zíper ou detalhe que o original não tem", c: 1 },
+    { t: "Cabelo não esconde alças nem detalhes da peça em nenhum momento", c: 1 },
+    { t: "Cabelo começa e termina do mesmo jeito (preso termina preso, solto termina solto)" },
+  ]},
+  { title: "3. Movimento e edição (risco de “quadro estático”)", items: [
+    { t: "Vídeo em movimento contínuo, sem imagem parada nem cara de apresentação de slides", c: 1 },
+    { t: "Velocidade em 1.0x ou mais (preferência: 1.1x) — nunca 0.6x ou 0.7x", c: 1 },
+    { t: "Formato vertical 9:16 e duração dentro do padrão do formato" },
+    { t: "Assisti ao vídeo inteiro, do começo ao fim, como espectadora, antes de aprovar", c: 1 },
+  ]},
+  { title: "4. Regras do formato escolhido", items: [
+    { t: "Desfile: modelo, cenário e câmera constantes; só a modelo se move, sem fala", fmt: "desfile" },
+    { t: "Desfile: frente, virada para as costas e retorno à frente mostrando os detalhes originais", fmt: "desfile" },
+    { t: "Demonstração: peça com volume de corpo (busto, cintura e quadril marcados), sem achatar na cama", fmt: "demonstracao", c: 1 },
+    { t: "Demonstração: só as duas mãos femininas, sem rosto e sem modelo vestindo a peça", fmt: "demonstracao", c: 1 },
+    { t: "Demonstração / unboxing: mãos entram SEMPRE por baixo do quadro, nunca por cima", fmt: "demonstracao,unboxing", c: 1 },
+    { t: "Unboxing: pacote já sobre a cama no início, câmera de cima, sem texto nem narração", fmt: "unboxing" },
+  ]},
+  { title: "5. Publicação e vínculo do produto", items: [
+    { t: "Este produto/vídeo NÃO é uma versão já penalizada ou descartada", c: 1, h: "Versão penalizada que reaparece vinculável continua proibida de revincular." },
+    { t: "Rótulo de conteúdo gerado por IA ativado na plataforma", c: 1 },
+    { t: "Texto de tela e legenda falam da peça real, sem prometer modelagem ou efeito que ela não tem" },
+    { t: "Gancho e descrição no estilo de venda, sem inventar escassez (“últimas unidades”) sem prova" },
+    { t: "Passei na pré-verificação da plataforma antes de vincular o produto", c: 1 },
+  ]},
+];
+
+const state = JSON.parse(localStorage.getItem("checklist-tiktok") || "{}");
+const main = document.getElementById("sections");
+const formatoSel = document.getElementById("formato");
+formatoSel.value = state.formato || "desfile";
+
+function visible(item){ return !item.fmt || item.fmt.split(",").includes(formatoSel.value); }
+
+function render(){
+  main.innerHTML = "";
+  SECTIONS.forEach((sec, si) => {
+    const items = sec.items.filter(visible);
+    if(!items.length) return;
+    const card = document.createElement("section"); card.className = "card";
+    card.innerHTML = "<h2>" + sec.title + "</h2>";
+    const ul = document.createElement("ul");
+    sec.items.forEach((item, ii) => {
+      if(!visible(item)) return;
+      const key = si + "-" + ii;
+      const li = document.createElement("li");
+      li.innerHTML = '<label><input type="checkbox" data-k="' + key + '"' + (state[key] ? " checked" : "") + "><span>" + item.t + (item.c ? '<span class="crit">CRÍTICO</span>' : "") + "</span></label>" + (item.h ? '<span class="hint">' + item.h + "</span>" : "");
+      ul.appendChild(li);
+    });
+    card.appendChild(ul); main.appendChild(card);
+  });
+  const row = document.createElement("div"); row.className = "row";
+  row.innerHTML = '<button id="copy">Copiar resumo da conferência</button><button class="ghost" id="print">Imprimir</button><button class="ghost" id="reset">Limpar tudo</button>';
+  main.appendChild(row);
+  main.querySelectorAll("input[type=checkbox]").forEach(cb => cb.addEventListener("change", () => { state[cb.dataset.k] = cb.checked; save(); update(); }));
+  document.getElementById("reset").onclick = () => { Object.keys(state).forEach(k => { if(k.includes("-")) delete state[k]; }); save(); render(); update(); };
+  document.getElementById("print").onclick = () => window.print();
+  document.getElementById("copy").onclick = copySummary;
+  update();
+}
+function save(){ state.formato = formatoSel.value; localStorage.setItem("checklist-tiktok", JSON.stringify(state)); }
+function totals(){
+  let total = 0, done = 0, critTotal = 0, critDone = 0;
+  SECTIONS.forEach((sec, si) => sec.items.forEach((item, ii) => {
+    if(!visible(item)) return;
+    total++; if(state[si + "-" + ii]) done++;
+    if(item.c){ critTotal++; if(state[si + "-" + ii]) critDone++; }
+  }));
+  return { total, done, critTotal, critDone };
+}
+function update(){
+  const { total, done, critTotal, critDone } = totals();
+  document.getElementById("bar").style.width = total ? (done / total * 100) + "%" : "0%";
+  document.getElementById("count").textContent = done + " de " + total + " itens conferidos · críticos: " + critDone + "/" + critTotal;
+  const v = document.getElementById("verdict");
+  if(critDone < critTotal){ v.className = "bad"; v.textContent = "⛔ NÃO POSTAR — falta item crítico (" + (critTotal - critDone) + " pendente" + (critTotal - critDone > 1 ? "s" : "") + ")"; }
+  else if(done < total){ v.className = "warn"; v.textContent = "⚠️ Críticos OK — confira os itens restantes antes de postar"; }
+  else { v.className = "ok"; v.textContent = "✅ LIBERADO para a pré-verificação final na plataforma"; }
+}
+function copySummary(){
+  const { total, done, critTotal, critDone } = totals();
+  const nome = document.getElementById("produto").value || "(sem nome)";
+  const txt = "Conferência TikTok Shop — " + nome + "\nFormato: " + formatoSel.options[formatoSel.selectedIndex].text + "\nItens: " + done + "/" + total + " · Críticos: " + critDone + "/" + critTotal + "\nVeredito: " + document.getElementById("verdict").textContent;
+  navigator.clipboard.writeText(txt).then(() => alert("Resumo copiado:\n\n" + txt));
+}
+document.getElementById("produto").value = state.produto || "";
+document.getElementById("produto").addEventListener("input", e => { state.produto = e.target.value; save(); });
+formatoSel.addEventListener("change", () => { save(); render(); });
+render();
+</script>
+<script>
+// Comparador de imagens (tudo local, no navegador)
+const loaded = { real: false, base: false };
+function loadInto(fileInput, imgEl, emptyEl, wipeEl, kind){
+  fileInput.addEventListener("change", () => {
+    const f = fileInput.files && fileInput.files[0];
+    if(!f) return;
+    const url = URL.createObjectURL(f);
+    imgEl.src = url; imgEl.style.display = "block"; emptyEl.style.display = "none";
+    wipeEl.src = url; loaded[kind] = true;
+    if(loaded.real && loaded.base){
+      document.getElementById("wipe").style.display = "block";
+      document.getElementById("wipeRange").style.display = "block";
+    }
+  });
+}
+loadInto(document.getElementById("fileReal"), document.getElementById("imgReal"), document.getElementById("emptyReal"), document.getElementById("wipeReal"), "real");
+loadInto(document.getElementById("fileBase"), document.getElementById("imgBase"), document.getElementById("emptyBase"), document.getElementById("wipeBase"), "base");
+document.getElementById("wipeRange").addEventListener("input", e => {
+  document.getElementById("wipeReal").style.clipPath = "inset(0 " + (100 - e.target.value) + "% 0 0)";
+});
+document.getElementById("copyPrompt").addEventListener("click", () => {
+  const t = document.getElementById("promptIA");
+  navigator.clipboard.writeText(t.value).then(() => alert("Prompt copiado. Agora cole no ChatGPT ou no seu agente e anexe as duas fotos: primeiro a REAL, depois a GERADA."));
+});
+</script>
+</body>
+</html>
